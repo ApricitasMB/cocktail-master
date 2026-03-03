@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cocktail Master PRO</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cocktail Master">
+<style>
+body{margin:0;font-family:-apple-system,Arial;background:#111827;color:white;padding:20px;text-align:center;}
+button{padding:14px;margin:6px 0;border:none;border-radius:12px;width:100%;background:#334155;color:white;font-size:16px;}
+.correct{background:#16a34a !important;}
+.wrong{background:#dc2626 !important;}
+h1{color:#fbbf24;}
+select{padding:10px;border-radius:8px;margin:10px 0;width:100%;}
+.counter{margin:10px 0;font-size:14px;opacity:0.8;}
+</style>
+</head>
+<body>
+<h1>🍸 Cocktail Master PRO</h1>
+
+<div id="menu">
+<select id="categorySelect"></select>
+<button onclick="startLearning()">Lernmodus starten</button>
+</div>
+
+<div class="counter" id="unlockCounter"></div>
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+
+let allCocktails = [{"name": "Caipirinha", "category": "Klassische Cocktails", "ingredient": "lime fruit", "quantity": "1.0 pcs", "preparation": "Muddle / Build / Stir", "garnish": "-", "glass": "beverage glass"}, {"name": "Dry Martini Cocktail", "category": "Klassische Cocktails", "ingredient": "Saltwaters Gin", "quantity": "5.0 cl", "preparation": "Stir & Strain", "garnish": "3x olives", "glass": "chilled martini glass"}, {"name": "Manhattan", "category": "Klassische Cocktails", "ingredient": "Canadian Club", "quantity": "4.0 cl", "preparation": "Stir & Strain", "garnish": "cherry", "glass": "chilled martini glass"}, {"name": "Reverse Manhattan Highball", "category": "Klassische Cocktails", "ingredient": "Bitterlyne Orange", "quantity": "2.0 ds", "preparation": "Build", "garnish": "cherry", "glass": "highball glass"}, {"name": "Mai Tai", "category": "Klassische Cocktails", "ingredient": "Saltwaters Brauner Rum", "quantity": "4.0 cl", "preparation": "Shake", "garnish": "pineapple, mint leaves", "glass": "beverage glass"}, {"name": "Negroni", "category": "Klassische Cocktails", "ingredient": "Saltwaters Gin", "quantity": "3.0 cl", "preparation": "Build", "garnish": "orange twist", "glass": "tumbler"}, {"name": "Negroni Highball", "category": "Klassische Cocktails", "ingredient": "Campari Bitter", "quantity": "2.0 cl", "preparation": "Build", "garnish": "orange twist", "glass": "highball glass"}, {"name": "Whiskey Sour", "category": "Klassische Cocktails", "ingredient": "Jim Beam", "quantity": "5.0 cl", "preparation": "Shake", "garnish": "orange, lemon", "glass": "tumbler"}, {"name": "Whiskey Sour Highball", "category": "Klassische Cocktails", "ingredient": "Jim Beam", "quantity": "2.0 cl", "preparation": "Build", "garnish": "orange", "glass": "highball glass"}, {"name": "Daiquiri", "category": "Klassische Cocktails", "ingredient": "Saltwaters Weisser Rum", "quantity": "4.0 cl", "preparation": "Shake & Strain", "garnish": "lime wheel", "glass": "chilled martini glass"}, {"name": "Daiquiri Highball", "category": "Klassische Cocktails", "ingredient": "Saltwaters Weisser Rum", "quantity": "2.0 cl", "preparation": "Build", "garnish": "lime wheel", "glass": "highball glass"}, {"name": "Moscow Mule", "category": "Klassische Cocktails", "ingredient": "Saltwaters Vodka", "quantity": "5.0 cl", "preparation": "Build, crushed ice", "garnish": "lime wheel", "glass": "beverage glass"}, {"name": "Cosmopolitan", "category": "Klassische Cocktails", "ingredient": "Saltwaters Vodka", "quantity": "4.0 cl", "preparation": "Shake & Strain", "garnish": "lime wheel", "glass": "chilled martini glass"}, {"name": "Cosmopolitan Highball", "category": "Klassische Cocktails", "ingredient": "Saltwaters Vodka", "quantity": "2.0 cl", "preparation": "Build", "garnish": "lime wheel", "glass": "highball glass"}, {"name": "Magarita", "category": "Klassische Cocktails", "ingredient": "Tequila Jose Cuervo Classico Silver", "quantity": "4.0 cl", "preparation": "Shake & Strain", "garnish": "salt rim", "glass": "margarita glass"}, {"name": "Margarita Highball", "category": "Klassische Cocktails", "ingredient": "Tequila Jose Cuervo Classico Silver", "quantity": "2.0 cl", "preparation": "Build", "garnish": "lime", "glass": "highball glass"}, {"name": "Tropicano Classic", "category": "Klassische Cocktails", "ingredient": "Havana Club", "quantity": "5.0 cl", "preparation": "Build", "garnish": "pineapple", "glass": "tumbler"}, {"name": "Tropicano Highball", "category": "Klassische Cocktails", "ingredient": "Havana Club", "quantity": "2.0 cl", "preparation": "Build", "garnish": "pineapple", "glass": "highball glass"}, {"name": "Moskito", "category": "Klassische Cocktails - Ohne Alkohol", "ingredient": "lime fruit", "quantity": "1.0 pcs", "preparation": "Muddle / Build / Stir", "garnish": "mint leaves", "glass": "beverage glass"}, {"name": "Ipanema", "category": "Klassische Cocktails - Ohne Alkohol", "ingredient": "lime fruit", "quantity": "1.0 pcs", "preparation": "Muddle / Build / Stir", "garnish": "lime wheel", "glass": "beverage glass"}, {"name": "Mein Schiff Sprizz", "category": "Sprizz & Aperitivo", "ingredient": "Saltwaters Aperitivo", "quantity": "4.0 cl", "preparation": "Build", "garnish": "orange zest twist over drink", "glass": "red wine glass"}, {"name": "Marendry Sprizz", "category": "Sprizz & Aperitivo", "ingredient": "Fabbri Marendry", "quantity": "4.0 cl", "preparation": "Build", "garnish": "orange zest twist & amarena cherry", "glass": "red wine glass"}, {"name": "Dark Sprizz", "category": "Sprizz & Aperitivo", "ingredient": "Fabbri Marendry", "quantity": "4.0 cl", "preparation": "Build", "garnish": "-", "glass": "red wine glass"}, {"name": "Erdbeer Sprizz", "category": "Sprizz & Aperitivo", "ingredient": "Aperol", "quantity": "2.0 cl", "preparation": "Build", "garnish": "frozen strawberry", "glass": "red wine glass"}, {"name": "French Sprizz", "category": "Sprizz & Aperitivo", "ingredient": "Calvados", "quantity": "1.0 cl", "preparation": "Build", "garnish": "orange twist", "glass": "sekt glass"}, {"name": "Tropical Sprizz", "category": "Sprizz & Aperitivo", "ingredient": "Fabbri Mixybar Passion Fruit Plus", "quantity": "1.5 cl", "preparation": "Build", "garnish": "maracuja seeds", "glass": "hurricane glas"}, {"name": "Malibu Maracuja Sprizz", "category": "Sprizz & Aperitivo", "ingredient": "Malibu Kokoslikör", "quantity": "3.0 cl", "preparation": "Build", "garnish": "-", "glass": "beverage glass"}, {"name": "Le Grand Fizz", "category": "Sprizz & Aperitivo", "ingredient": "Saltwaters Vodka", "quantity": "3.0 cl", "preparation": "Build", "garnish": "lime wedge", "glass": "red wine glass"}, {"name": "Peach Raspberry Sprizz", "category": "Sprizz & Aperitivo", "ingredient": "De Kuyper Peachtree", "quantity": "3.0 cl", "preparation": "Build", "garnish": "mint stem & frozen raspberry", "glass": "tumbler"}, {"name": "Co-Co Lime Sprizz", "category": "Sprizz & Aperitivo", "ingredient": "Malibu Kokoslikör", "quantity": "3.0 cl", "preparation": "Build", "garnish": "lime wheel", "glass": "longdrink glas"}, {"name": "Mango Tango", "category": "Sprizz & Aperitivo", "ingredient": "Saltwaters Vodka", "quantity": "3.0 cl", "preparation": "Build", "garnish": "-", "glass": "red wine glass"}, {"name": "Better Bitter Sprizz", "category": "Sprizz & Aperitivo", "ingredient": "Fabbri Mixybar Bitter", "quantity": "4.0 cl", "preparation": "Build", "garnish": "ginger slice & mint wedge", "glass": "gin tonic glass"}, {"name": "Hugo", "category": "Sprizz & Aperitivo", "ingredient": "Mein Schiff Sekt Sonder-Cuvee", "quantity": "10.0 cl", "preparation": "Build", "garnish": "mint stem", "glass": "white wine glas"}, {"name": "Aperol Sprizz", "category": "Sprizz & Aperitivo", "ingredient": "Aperol", "quantity": "4.0 cl", "preparation": "Build", "garnish": "orange", "glass": "white wine glas"}, {"name": "Rising Sun", "category": "Sprizz & Aperitivo - Ohne Alkohol", "ingredient": "Fabbri Mixybar Bitter", "quantity": "1.0 cl", "preparation": "Build", "garnish": "sugar rim, grapefruit", "glass": "longdrink glas"}, {"name": "Preiselpeter", "category": "Sprizz & Aperitivo - Ohne Alkohol", "ingredient": "Preiselbeer Marmelade", "quantity": "2.0 sp", "preparation": "Build", "garnish": "frozen wild berries", "glass": "longdrink glas"}, {"name": "Ocean Blue Sprizz", "category": "Sprizz & Aperitivo - Ohne Alkohol", "ingredient": "Sekt Schloss Lichtenstein Schnaufer, alk.frei", "quantity": "8.0 cl", "preparation": "Build", "garnish": "-", "glass": "white wine glas"}, {"name": "Jalapeno Ingwer Sprizz", "category": "Sprizz & Aperitivo - Ohne Alkohol", "ingredient": "Agaven Dicksaft", "quantity": "1.0 cl", "preparation": "Build", "garnish": "lime slice & jalapeno slice", "glass": "longdrink glas"}, {"name": "Tequilla Sunrise", "category": "Mein Schiff Best of", "ingredient": "Tequila Jose Cuervo Classico Gold", "quantity": "5.0 cl", "preparation": "Build, float grenadine", "garnish": "orange", "glass": "highball glass"}, {"name": "Pimms No 1 Cup", "category": "Mein Schiff Best of", "ingredient": "Pimms No 1", "quantity": "5.0 cl", "preparation": "Build", "garnish": "cucamber slice, orange, lemon slice, mint leaves", "glass": "highball glass"}, {"name": "Bloody Mary", "category": "Mein Schiff Best of", "ingredient": "Saltwaters Vodka", "quantity": "5.0 cl", "preparation": "Stir & Strain, with spices", "garnish": "spice rim, celery", "glass": "highball glass"}, {"name": "Mojito", "category": "Mein Schiff Best of", "ingredient": "lime fruit", "quantity": "1.0 pcs", "preparation": "Muddle / Build / Stir", "garnish": "mint leaves", "glass": "beverage glass"}, {"name": "Ladykiller", "category": "Mein Schiff Best of", "ingredient": "Saltwaters Gin", "quantity": "4.0 cl", "preparation": "Frother", "garnish": "3x amarena cherrys", "glass": "hurricane glas"}, {"name": "Pina Colada", "category": "Mein Schiff Best of", "ingredient": "Saltwaters Weisser Rum", "quantity": "2.0 cl", "preparation": "Blend with crushed ice", "garnish": "pineapple", "glass": "hurricane glas"}, {"name": "BBC Banana Baileys Colada", "category": "Mein Schiff Best of", "ingredient": "Saltwaters Brauner Rum", "quantity": "2.0 cl", "preparation": "Frother", "garnish": "pineapple", "glass": "hurricane glas"}, {"name": "Sex on the Beach", "category": "Mein Schiff Best of", "ingredient": "De Kuyper Peachtree", "quantity": "2.0 cl", "preparation": "Frother", "garnish": "orange", "glass": "hurricane glas"}, {"name": "Long Island Ice Tea", "category": "Mein Schiff Best of", "ingredient": "Saltwaters Vodka", "quantity": "1.0 cl", "preparation": "Bild", "garnish": "lime wheel", "glass": "hurricane glas"}, {"name": "Kalter Cappuccino", "category": "Mein Schiff Best of", "ingredient": "Baileys Irish Cream", "quantity": "3.0 cl", "preparation": "Blend with crushed ice", "garnish": "-", "glass": "tumbler"}, {"name": "Paradise Bloom", "category": "Mein Schiff Best of", "ingredient": "Saltwaters Gin", "quantity": "4.0 cl", "preparation": "Shake", "garnish": "squeeze a lime wedgeinto the glass, orange zest twist over drink", "glass": "hurricane glas"}, {"name": "Red Wind", "category": "Mein Schiff Best of", "ingredient": "Saltwaters Gin", "quantity": "4.0 cl", "preparation": "Shake with lime and mint leaves", "garnish": "lime wheel, mint leaves", "glass": "hurricane glas"}, {"name": "Virgin Colada", "category": "Mein Schiff Best of - Ohne Alkohol", "ingredient": "Fabbri Mixybar Cocco", "quantity": "3.0 cl", "preparation": "Frother", "garnish": "pineapple", "glass": "Napoli Grande"}, {"name": "Strawberry Kiss", "category": "Mein Schiff Best of - Ohne Alkohol", "ingredient": "Rauch Strawerry Juice", "quantity": "4.0 cl", "preparation": "Frother", "garnish": "orange", "glass": "Napoli Grande"}, {"name": "Maradona", "category": "Mein Schiff Best of - Ohne Alkohol", "ingredient": "Rauch Passionfruit Juice", "quantity": "14.0 cl", "preparation": "Frother", "garnish": "orange", "glass": "Napoli Grande"}, {"name": "Orange Velvet", "category": "Mein Schiff Best of - Ohne Alkohol", "ingredient": "Fabbri Mixybar Orzata", "quantity": "1.5 cl", "preparation": "Frother", "garnish": "orange", "glass": "Napoli Grande"}, {"name": "Horses Neck", "category": "Highballs", "ingredient": "Jim Beam", "quantity": "2.0 cl", "preparation": "Build", "garnish": "orange", "glass": "highball glass"}, {"name": "Pink Paloma", "category": "Highballs", "ingredient": "Tequila Jose Cuervo Classico Silver", "quantity": "3.0 cl", "preparation": "Build", "garnish": "lemon", "glass": "highball glass"}, {"name": "Rhabarbalabab", "category": "Highballs", "ingredient": "Saltwaters Vodka", "quantity": "2.0 cl", "preparation": "Build", "garnish": "lime", "glass": "highball glass"}, {"name": "Toni Meloni", "category": "Highballs", "ingredient": "Saltwaters Gin", "quantity": "2.0 cl", "preparation": "Build", "garnish": "lime", "glass": "highball glass"}, {"name": "KiBoTo", "category": "Highballs", "ingredient": "Saltwaters Gin", "quantity": "2.0 cl", "preparation": "Build", "garnish": "lemon", "glass": "highball glass"}, {"name": "Ohhh-Reposado", "category": "Highballs", "ingredient": "Tequila Jose Cuervo Classico Gold", "quantity": "2.0 cl", "preparation": "Build", "garnish": "lemon", "glass": "highball glass"}, {"name": "Gran V", "category": "Highballs", "ingredient": "Saltwaters Vodka", "quantity": "2.0 cl", "preparation": "Build", "garnish": "lime", "glass": "highball glass"}, {"name": "Pink Orepa", "category": "Highballs", "ingredient": "Saltwaters Aperitivo", "quantity": "2.0 cl", "preparation": "Build", "garnish": "orange", "glass": "highball glass"}, {"name": "Pinkgroni", "category": "Highballs", "ingredient": "Saltwaters Gin", "quantity": "2.0 cl", "preparation": "Build", "garnish": "lime", "glass": "highball glass"}, {"name": "Spicy Dash", "category": "Highballs", "ingredient": "Jägermeister", "quantity": "3.0 cl", "preparation": "Build", "garnish": "lemon", "glass": "highball glass"}, {"name": "Agava Brava", "category": "Highballs", "ingredient": "Tequila Jose Cuervo Classico Silver", "quantity": "3.0 cl", "preparation": "Build", "garnish": "lime", "glass": "highball glass"}, {"name": "Rio Flair", "category": "Highballs", "ingredient": "Saltwaters Cachaca", "quantity": "2.0 cl", "preparation": "Build", "garnish": "pineapple", "glass": "highball glass"}, {"name": "Orange Kiss", "category": "Highballs", "ingredient": "Saltwaters Brauner Rum", "quantity": "2.0 cl", "preparation": "Build", "garnish": "orange", "glass": "highball glass"}, {"name": "HB12", "category": "Highballs", "ingredient": "Saltwaters Weisser Rum", "quantity": "2.0 cl", "preparation": "Build", "garnish": "lime", "glass": "highball glass"}, {"name": "Minty Woo", "category": "Highballs", "ingredient": "Saltwaters Vodka", "quantity": "2.0 cl", "preparation": "Build", "garnish": "lemon", "glass": "highball glass"}, {"name": "Berry La Ginger", "category": "Highballs", "ingredient": "Saltwaters Vodka", "quantity": "2.0 cl", "preparation": "Build", "garnish": "orange", "glass": "highball glass"}, {"name": "Pina Colada Highball", "category": "Highballs", "ingredient": "Saltwaters Weisser Rum", "quantity": "2.0 cl", "preparation": "Build", "garnish": "pineapple", "glass": "highball glass"}, {"name": "Malito", "category": "Highballs - Ohne Alkohol", "ingredient": "Fabbri Mixybar Mango", "quantity": "3.0 cl", "preparation": "Build", "garnish": "orange", "glass": "highball glass"}, {"name": "Marky Punch", "category": "Highballs - Ohne Alkohol", "ingredient": "Fabbri Mixybar Cocco", "quantity": "2.0 cl", "preparation": "Build", "garnish": "pineapple", "glass": "highball glass"}, {"name": "Tasty One", "category": "Highballs - Ohne Alkohol", "ingredient": "Rauch Apple Juice", "quantity": "4.0 cl", "preparation": "Build", "garnish": "lemon", "glass": "highball glass"}, {"name": "Fizzy Cherry Apple", "category": "Mocktails - Ohne Alkohol", "ingredient": "Rauch Cherry Juice", "quantity": "2.0 cl", "preparation": "Build", "garnish": "-", "glass": "highball glass"}, {"name": "Funky Pinky", "category": "Mocktails - Ohne Alkohol", "ingredient": "Fabbri Mixybar Cranberry", "quantity": "2.0 cl", "preparation": "Build", "garnish": "-", "glass": "highball glass"}, {"name": "Vanilla Twist", "category": "Mocktails - Ohne Alkohol", "ingredient": "Rauch Black Currant Juice", "quantity": "8.0 cl", "preparation": "Build", "garnish": "-", "glass": "highball glass"}, {"name": "Lemon Splash", "category": "Mocktails - Ohne Alkohol", "ingredient": "Fabbri Mixybar Strawberry", "quantity": "2.0 cl", "preparation": "Build", "garnish": "-", "glass": "highball glass"}, {"name": "Rot 99", "category": "Shot Cocktails", "ingredient": "Likör 43", "quantity": "2.0 cl", "preparation": "Build / Staple", "garnish": "-", "glass": "shot glass"}, {"name": "Casanova", "category": "Shot Cocktails", "ingredient": "Kahlua", "quantity": "2.0 cl", "preparation": "Build / Staple", "garnish": "float whipped cream on top", "glass": "shot glass"}, {"name": "Sombrero", "category": "Shot Cocktails", "ingredient": "Tequila Jose Cuervo Classico Silver", "quantity": "2.0 cl", "preparation": "Shake", "garnish": "-", "glass": "shot glass"}, {"name": "Ti Amo", "category": "Shot Cocktails", "ingredient": "Verpoorten Eierlikör", "quantity": "2.0 cl", "preparation": "Build / Staple", "garnish": "-", "glass": "shot glass"}, {"name": "Moly Night", "category": "Shot Cocktails", "ingredient": "Sambuca Molinari", "quantity": "2.0 cl", "preparation": "Build / Staple", "garnish": "-", "glass": "shot glass"}, {"name": "Apfelstrudel", "category": "Shot Cocktails", "ingredient": "Likör 43", "quantity": "3.0 cl", "preparation": "Stir", "garnish": "float whipped cream on top & cinnamon powder", "glass": "shot glass"}, {"name": "White Frog", "category": "Shot Cocktails", "ingredient": "De Kuyper Creme de Menthe blanc", "quantity": "2.0 cl", "preparation": "Stir", "garnish": "float whipped cream on top & mint leave", "glass": "shot glass"}];
+let filteredCocktails = [];
+let activeCocktails = [];
+let progress = JSON.parse(localStorage.getItem("cocktailProgress") || "{}");
+let unlockedCount = progress.unlockedCount || 5;
+let current=null;
+let currentType="";
+const types=["ingredient","quantity","preparation","garnish","glass"];
+
+function saveProgress(){
+progress.unlockedCount = unlockedCount;
+localStorage.setItem("cocktailProgress",JSON.stringify(progress));
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function initCategories(){
+let select=document.getElementById("categorySelect");
+let categories=[...new Set(allCocktails.map(c=>c.category).filter(c=>c))];
+select.innerHTML="<option value='all'>Alle Kategorien</option>";
+categories.forEach(cat=>{
+let opt=document.createElement("option");
+opt.value=cat;
+opt.textContent=cat;
+select.appendChild(opt);
+});
+}
+
+function startLearning(){
+filteredCocktails=[...allCocktails];
+filteredCocktails=shuffle(filteredCocktails);
+activeCocktails=filteredCocktails.slice(0,unlockedCount);
+updateCounter();
+nextQuestion();
+}
+
+function updateCounter(){
+document.getElementById("unlockCounter").innerText=
+"Freigeschaltet: "+unlockedCount+" von "+filteredCocktails.length;
+}
+
+function nextQuestion(){
+current=activeCocktails[Math.floor(Math.random()*activeCocktails.length)];
+currentType=types[Math.floor(Math.random()*types.length)];
+let q="";
+
+if(currentType==="quantity")
+q="Wie viel "+current.ingredient+" enthält der Cocktail "+current.name+"?";
+else if(currentType==="glass")
+q="In welchem Glas wird der Cocktail "+current.name+" serviert?";
+else if(currentType==="preparation")
+q="Wie wird der Cocktail "+current.name+" zubereitet?";
+else if(currentType==="garnish")
+q="Wie wird der Cocktail "+current.name+" dekoriert?";
+else
+q="Welche Zutat ist Bestandteil des Cocktails "+current.name+"?";
+
+document.getElementById("question").innerText=q;
+
+let options=shuffle(allCocktails).slice(0,3);
+options.push(current);
+options=shuffle(options);
+
+let container=document.getElementById("options");
+container.innerHTML="";
+options.forEach(opt=>{
+let btn=document.createElement("button");
+btn.innerText=currentType==="quantity"?opt.quantity:opt[currentType];
+btn.onclick=()=>answer(btn,opt);
+container.appendChild(btn);
+});
+}
+
+function answer(btn,opt){
+let correct=opt.name===current.name;
+document.querySelectorAll("button").forEach(b=>b.disabled=true);
+if(correct){btn.classList.add("correct");}
+else{btn.classList.add("wrong");}
+setTimeout(()=>{nextQuestion();document.querySelectorAll("button").forEach(b=>b.disabled=false);},1000);
+}
+
+initCategories();
+</script>
+</body>
+</html>
